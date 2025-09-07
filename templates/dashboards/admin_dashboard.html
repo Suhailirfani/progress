@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    th,td{
+       border: 1px solid #000; padding: 6px; text-align: left;
+    }
+    .buttons{
+      padding: 10px;
+      border: 1px solid black;
+      border-radius: 4px;
+      background-color: rgb(8, 107, 107);
+      text-align: center;
+    }
+    .buttons a{
+      padding: 5px;
+      background-color: rgb(5, 225, 225);
+      color: white;
+      border-radius: 10px;
+      font-weight: bold;
+      
+    }
+    h2{
+      text-align: center;
+      font-size: 60px;
+    }
+    .sub-head{
+      text-align: center;
+      font-size: 30px;
+    }
+    div.dataTables_wrapper .dataTables_paginate {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+  
+</style>
+<h2>Admin Dashboard</h2>
+<p class="sub-head">Markaz Hadiya Women's College</p>
+<div class="buttons">
+<a href="{% url 'create_stream' %}" >Create Stream</a>
+<a href="{% url 'create_classroom' %}">Create Class</a>
+<a href="{% url 'upload_users' %}">upload users</a>
+<a href="{% url 'add_subject' %}">Add Subject</a>
+<a href="{% url 'add_mark' %}">Add Mark</a>
+<a href="{% url 'user_list' %}">Users List</a>
+<a href="{% url 'students_list' %}">Students List</a>
+<a href="{% url 'logout' %}">Logout</a>
+</div>
+
+
+<h3 class="mb-3">Students</h3>
+
+<div class="table-responsive">
+  <table id="studentsTable" class="table table-striped table-bordered align-middle nowrap" style="width:100%">
+    <thead class="table-light">
+      <tr>
+        <th>No</th>
+        <th>Name</th>
+        <th>Class</th>
+        <th>Marks</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for stu in students %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ stu.user.first_name }}&nbsp;{{ stu.user.last_name }}</td>
+        <td>{{ stu.classroom.name }}&nbsp;{{ stu.classroom.stream.name }}</td>
+        <td><a href="{% url 'progress_card' stu.id %}">Progress Card</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ✅ jQuery (required by DataTables) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- ✅ DataTables core + Bootstrap 5 + Responsive -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+
+<script>
+  $(function () {
+    $('#studentsTable').DataTable({
+      responsive: true,          // auto-collapses columns on small screens
+      paging: true,              // pagination
+      pageLength: 10,            // default page size
+      lengthMenu: [10, 25, 50, 100],
+      searching: true,           // top-right search box
+      ordering: true,            // column sorting
+      order: [],                 // no initial sort (keeps your original order)
+      scrollX: true,             // horizontal scroll if needed
+      scrollY: '50vh',           // vertical scroll area
+      scrollCollapse: true,      // table shrinks if fewer rows
+      autoWidth: false,          // keeps columns tidy with Bootstrap
+      columnDefs: [
+        { targets: 0, searchable: false } // "No" column shouldn't be searchable
+      ],
+      language: {
+        search: "Search students:"
+      }
+    });
+  });
+</script>
+
+<h3>Teachers</h3>
+<table style="border: 1px solid burlywood; border-collapse: collapse;">
+    <tr>
+        <th>Sl no</th>
+        <th>Name</th>
+        <th>Action</th>
+        <th>Termination</th>
+    </tr>
+    {% for teach in teachers %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{teach.user.first_name}}</td>
+        <td><button type="button" class="btn btn-primary">Edit</button></td>
+        <td><button type="button" class="btn btn-primary">Delete</button></td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Subjects</h3>
+
+{% endblock %}

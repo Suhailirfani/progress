@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create Stream</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <label>Stream Name:</label>
+    <input type="text" name="name" placeholder="e.g. Commerce" required>
+    <button type="submit">Add Stream</button>
+</form>
+
+<hr>
+<h3>Available Streams</h3>
+<ul>
+    {% for s in streams %}
+        <li>{{ s.name }}</li>
+    {% empty %}
+        <li>No streams yet.</li>
+    {% endfor %}
+</ul>
+
+{% if messages %}
+<ul>
+    {% for msg in messages %}
+        <li>{{ msg }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+<h3 class="mb-3">Edit User</h3>
+
+<form method="post">
+  {% csrf_token %}
+  
+  <div class="mb-3">
+    <label class="form-label">Username</label>
+    <input type="text" class="form-control" name="username" value="{{ user_obj.username }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" name="email" value="{{ user_obj.email }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">First Name</label>
+    <input type="text" class="form-control" name="first_name" value="{{ user_obj.first_name }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Last Name</label>
+    <input type="text" class="form-control" name="last_name" value="{{ user_obj.last_name }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Role</label>
+    <select class="form-select" name="role">
+      <option value="student" {% if user_obj.role == "student" %}selected{% endif %}>Student</option>
+      <option value="teacher" {% if user_obj.role == "teacher" %}selected{% endif %}>Teacher</option>
+      <option value="admin" {% if user_obj.role == "admin" %}selected{% endif %}>Admin</option>
+    </select>
+  </div>
+
+  {% if user_obj.role == "student" %}
+  <div class="mb-3">
+    <label class="form-label">Roll No</label>
+    <input type="text" class="form-control" name="roll_no" value="{{ user_obj.student.roll_no }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Classroom</label>
+    <select class="form-select" name="classroom">
+      {% for cr in classrooms %}
+        <option value="{{ cr.id }}" {% if user_obj.student.classroom.id == cr.id %}selected{% endif %}>
+          {{ cr.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn btn-success">Update User</button>
+</form>

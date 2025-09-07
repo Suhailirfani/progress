@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create Classroom</h2>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <label>Classroom Name:</label>
+    <input type="text" name="name" placeholder="e.g. 10A" required><br>
+
+    <label>Stream:</label>
+    <select name="stream" required>
+        <option value="">-- Select Stream --</option>
+        {% for s in streams %}
+            <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select><br>
+
+    <button type="submit">Add Classroom</button>
+</form>
+<h3>Classes</h3>
+<table>
+<thead>
+    <tr>
+        <th>Sl No</th>
+        <th>Class</th>
+        <th>Stream</th>
+        <th>Action</th>
+        <th>Delete</th>
+    </tr>
+</thead>
+    {% for class in classes %}
+    <tr>
+        <td>{{forloop.counter}}</td>
+        <td>{{class.name}}</td>
+        <td>{{class.stream.name}}</td>
+        <td>edit</td>
+        <td>delete</td>
+    </tr>
+
+ 
+{% endfor %}
+</table>
+
+
+{% if messages %}
+<ul>
+    {% for msg in messages %}
+        <li>{{ msg }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

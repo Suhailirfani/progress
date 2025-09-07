@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .buttons{
+      padding: 10px;
+      border: 1px solid black;
+      border-radius: 4px;
+      background-color: rgb(8, 107, 107);
+      text-align: center;
+    }
+    .buttons a{
+      padding: 5px;
+      background-color: rgb(5, 225, 225);
+      color: white;
+      border-radius: 10px;
+      font-weight: bold;
+      
+    }
+</style>
+<h2>Teacher Dashboard</h2>
+<p>Welcome, {{ teacher.user.first_name }}</p><br>
+<div class="buttons">
+<a href="{% url 'add_subject' %}">Add Subject</a>
+<a href="{% url 'students_list' %}">Students List</a>
+<a href="{% url 'logout' %}">Logout</a>
+</div>
+<a href="{% url 'logout' %}">Logout</a>
+<ul>
+  {% for subject in teacher.subjects.all %}
+    <li>{{ subject.name }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

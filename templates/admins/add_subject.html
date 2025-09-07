@@ -1,0 +1,42 @@
+<h3 class="mb-3">Add Subject</h3>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="mb-3">
+    <label for="name" class="form-label">Subject Name</label>
+    <input type="text" class="form-control" id="name" name="name" required>
+  </div>
+
+  <div class="mb-3">
+    <label for="classroom" class="form-label">Classroom</label>
+    <select class="form-select" id="classroom" name="classroom" required>
+      <option value="">-- Select Classroom --</option>
+      {% for cr in classrooms %}
+        <option value="{{ cr.id }}">{{ cr.name }}&nbsp;{{ cr.stream.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+
+  <button type="submit" class="btn btn-primary">Save Subject</button>
+</form>
+
+<h3>Subjects</h3>
+<h3>Subjects</h3>
+
+{% regroup subjects by classroom as classroom_list %}
+
+{% for classroom in classroom_list %}
+  <h4 class="mt-3">{{ classroom.grouper.name }}&nbsp;{{ classroom.grouper.stream.name }}</h4>
+
+  {% regroup classroom.list by stream as stream_list %}
+  {% for stream in stream_list %}
+    <ul class="ms-4">
+      {% for sub in stream.list %}
+        <li>{{ sub.name }}</li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+{% endfor %}
+

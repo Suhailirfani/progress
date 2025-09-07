@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Progress Card - {{ student.user.first_name }} &nbsp; {{ student.user.last_name }}</h2>
+<table border="1" cellpadding="5">
+  <tr>
+    <th>Subject</th>
+    <th>Marks Obtained</th>
+    <th>Max Marks</th>
+  </tr>
+  {% for m in marks %}
+  <tr>
+    <td>{{ m.subject.name }}</td>
+    <td>{{ m.marks_obtained }}</td>
+    <td>{{ m.max_marks }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><b>Total:</b> {{ total }} / {{ marks|length|add:"0"|default:0|floatformat }} subjects</p>
+<p><b>Percentage:</b> {{ percentage }}%</p>
+{% endblock %}

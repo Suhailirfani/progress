@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Create User (Manual)</h2>
+
+<form method="post" action="">
+    {% csrf_token %}
+
+    <label>Username:</label>
+    <input type="text" name="username" required><br>
+
+    <label>Email:</label>
+    <input type="email" name="email"><br>
+
+    <label>First name:</label>
+    <input type="text" name="first_name"><br>
+
+    <label>Last name:</label>
+    <input type="text" name="last_name"><br>
+
+    <label>Password:</label>
+    <input type="password" name="password1" required><br>
+
+    <label>Confirm Password:</label>
+    <input type="password" name="password2" required><br>
+
+    <label>Role:</label>
+    <select name="role" id="role">
+        <option value="student">Student</option>
+        <option value="teacher">Teacher</option>
+    </select><br>
+
+    <!-- Student Fields -->
+    <div id="student-fields" style="display:none;">
+        <label>Roll No:</label>
+        <input type="text" name="roll_no"><br>
+
+        <label>Classroom:</label>
+        
+        <select name="classroom" required>
+        <option value="">-- Select Class --</option>
+        {% for class in classroom %}
+            <option value="{{ class.id }}">{{ class.name }} {{ class.stream.name }}</option>
+        {% endfor %}
+        </select>
+    </div>
+
+    <button type="submit">Create User</button>
+</form>
+
+<script>
+    const roleField = document.getElementById("role");
+    const studentFields = document.getElementById("student-fields");
+
+    function toggleFields() {
+        studentFields.style.display = (roleField.value === "student") ? "block" : "none";
+    }
+
+    roleField.addEventListener("change", toggleFields);
+    toggleFields();
+</script>
+
+{% if messages %}
+<ul>
+    {% for msg in messages %}
+        <li>{{ msg }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

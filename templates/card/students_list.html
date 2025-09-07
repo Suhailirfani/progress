@@ -1,0 +1,452 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block content %}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Entry - Progress Card System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            margin-bottom: 1.5rem;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .form-control {
+            padding: 0.5rem 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .form-select {
+            min-width: 200px;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0056b3, #004085);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1e7e34, #155724);
+            transform: translateY(-2px);
+        }
+
+        /* Classroom Tabs */
+        .classroom-tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .classroom-tab {
+            background: white;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            min-width: fit-content;
+        }
+
+        .classroom-tab.active {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-color: #007bff;
+        }
+
+        .classroom-tab:hover:not(.active) {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+
+        /* Classroom Content */
+        .classroom-content {
+            display: none;
+        }
+
+        .classroom-content.active {
+            display: block;
+        }
+
+        .classroom-header {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 0;
+        }
+
+        .classroom-title {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            margin: 0;
+        }
+
+        /* Responsive Table */
+        .table-container {
+            background: white;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .marks-table th,
+        .marks-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .marks-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .marks-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .marks-input {
+            width: 80px;
+            padding: 0.4rem;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .marks-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.1);
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .sl-no {
+            font-weight: 600;
+            color: #6c757d;
+            width: 60px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .form-section {
+                padding: 1rem;
+            }
+
+            .form-group {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .form-select {
+                min-width: unset;
+                width: 100%;
+            }
+
+            .classroom-tabs {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .classroom-tab {
+                text-align: center;
+                padding: 1rem;
+                border-radius: 8px;
+            }
+
+            /* Mobile Table Scroll */
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .marks-table {
+                min-width: 600px;
+            }
+
+            .marks-table th,
+            .marks-table td {
+                padding: 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .marks-input {
+                width: 70px;
+                font-size: 0.8rem;
+            }
+
+            .student-name {
+                min-width: 120px;
+            }
+        }
+
+        /* Tablet Responsive */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .classroom-tabs {
+                justify-content: center;
+            }
+
+            .marks-table th,
+            .marks-table td {
+                padding: 0.6rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>📋 Mark Entry</h3>
+
+        <!-- Exam type dropdown -->
+        <div class="form-section">
+            <form method="get" class="form-group">
+                <label for="exam_type"><strong>Select Exam:</strong></label>
+                <select name="exam_type" id="exam_type" onchange="this.form.submit()" class="form-control form-select">
+                    {% for et in exam_types %}
+                    <option value="{{ et.id }}" {% if et == selected_exam %}selected{% endif %}>{{ et.name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <!-- Add new exam type -->
+            <form method="post" class="form-group">
+            {% csrf_token %}
+            <input type="text" name="new_exam_type" placeholder="New Exam Type" class="form-control " style="flex: 1; min-width: 200px;">
+            <button type="submit" class="btn btn-success">➕ Add Exam</button>
+            </form>
+        </div>
+
+        <!-- Classroom Tabs -->
+        <div class="classroom-tabs">
+            {% for c in classrooms %}
+            <div class="classroom-tab active" onclick="showClassroom({{ forloop.counter }})">
+                {{c.name}}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Marks entry form -->
+        <form method="post" id="marksForm">
+            {% csrf_token %}
+            <input type="hidden" name="save_marks" value="1">
+             {% for classroom in classrooms %}
+            <!-- Classroom 1 Content -->
+            <div class="classroom-content active" id="classroom-{{forloop.counter}}">
+                <div class="classroom-header">
+                    <h4 class="classroom-title">{{ classroom.name }} - {{ classroom.stream.name }}</h4>
+                </div>
+                
+                <div class="table-container">
+                    <table class="marks-table">
+                        <thead>
+                            <tr>
+                                <th class="sl-no">Sl No</th>
+                                <th>Student Name</th>
+                                {% for sub in classroom.subject_set.all %}
+                                    <th>{{ sub.name }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stu in classroom.student_set.all %}
+                            <tr>
+                                <td class="sl-no">{{ forloop.counter }}</td>
+                                <td class="student-name">{{ stu.user.get_full_name }}</td>
+                                {% for sub in classroom.subject_set.all %}
+                                    <td>
+                                        <input type="number" step="0.01" 
+                                        name="marks_{{ stu.id }}_{{ sub.id }}" 
+                                        class="marks-input" 
+                                        value="{% mark_for marks_dict stu.id sub.id %}">
+                                        
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <button type="submit" class="btn btn-primary">💾 Save {{ selected_exam.name }} Marks</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showClassroom(classroomId) {
+            // Hide all classroom contents
+            const contents = document.querySelectorAll('.classroom-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.classroom-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected classroom content
+            document.getElementById(`classroom-${classroomId}`).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Auto-save functionality (optional)
+        let saveTimeout;
+        function autoSave() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                // Add auto-save logic here
+                console.log('Auto-saving marks...');
+            }, 2000);
+        }
+
+        // Add auto-save to all mark inputs
+        document.querySelectorAll('.marks-input').forEach(input => {
+            input.addEventListener('input', autoSave);
+        });
+
+        // Validate marks input (0-100 range)
+        document.querySelectorAll('.marks-input').forEach(input => {
+            input.addEventListener('blur', function() {
+                const value = parseFloat(this.value);
+                if (value < 0 || value > 100) {
+                    this.style.borderColor = '#dc3545';
+                    this.title = 'Marks should be between 0 and 100';
+                } else {
+                    this.style.borderColor = '#ced4da';
+                    this.title = '';
+                }
+            });
+        });
+
+        // Form submission with loading state
+        document.getElementById('marksForm').addEventListener('submit', function() {
+            this.classList.add('loading');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '⏳ Saving...';
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
